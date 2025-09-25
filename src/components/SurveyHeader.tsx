@@ -1,8 +1,29 @@
-import { Moon, Sun, RefreshCw, BarChart3, Zap, ChevronDown, User, ChevronLeft } from "lucide-react";
+import {
+  Moon,
+  Sun,
+  RefreshCw,
+  BarChart3,
+  Zap,
+  ChevronDown,
+  User,
+  ChevronLeft,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { checkForUpdates } from "@/lib/sw-register";
 
@@ -55,7 +76,11 @@ export function SurveyHeader({
                 <TooltipTrigger asChild>
                   {backTo ? (
                     <Link to={backTo} aria-label={backTooltip} className="mr-1">
-                      <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-full">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-9 w-9 p-0 rounded-full"
+                      >
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
                     </Link>
@@ -79,10 +104,16 @@ export function SurveyHeader({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-semibold text-foreground">Survey</h1>
-                <span className="hidden sm:inline-flex text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">Field</span>
+                <h1 className="text-base sm:text-lg font-semibold text-foreground">
+                  Survey
+                </h1>
+                <span className="hidden sm:inline-flex text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                  Field
+                </span>
               </div>
-              <p className="text-xs sm:text-sm text-muted-foreground truncate max-w-[40vw] sm:max-w-none">{customerName}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground truncate max-w-[40vw] sm:max-w-none">
+                {customerName}
+              </p>
             </div>
           </div>
 
@@ -93,28 +124,36 @@ export function SurveyHeader({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-full" aria-label="Sections">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-9 w-9 p-0 rounded-full"
+                      aria-label="Sections"
+                    >
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
-              <TooltipContent>Quick sections</TooltipContent>
+                <TooltipContent>Quick sections</TooltipContent>
               </Tooltip>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>Jump to section</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {[
-                  { key: 'general', label: 'General & Contact' },
-                  { key: 'electricity', label: 'Electricity Baseline' },
-                  { key: 'property', label: 'Property Overview' },
-                  { key: 'roof', label: 'Roof Inspection' },
-                  { key: 'loft', label: 'Loft / Attic' },
-                  { key: 'electrical', label: 'Electrical Supply' },
-                  { key: 'battery', label: 'Battery & Storage' },
-                  { key: 'safety', label: 'Health & Hazards' },
-                  { key: 'preferences', label: 'Preferences & Next Steps' },
+                  { key: "general", label: "General & Contact" },
+                  { key: "electricity", label: "Electricity Baseline" },
+                  { key: "property", label: "Property Overview" },
+                  { key: "roof", label: "Roof Inspection" },
+                  { key: "loft", label: "Loft / Attic" },
+                  { key: "electrical", label: "Electrical Supply" },
+                  { key: "battery", label: "Battery & Storage" },
+                  { key: "safety", label: "Health & Hazards" },
+                  { key: "preferences", label: "Preferences & Next Steps" },
                 ].map((s) => (
-                  <DropdownMenuItem key={s.key} onClick={() => onJumpToSection?.(s.key)}>
+                  <DropdownMenuItem
+                    key={s.key}
+                    onClick={() => onJumpToSection?.(s.key)}
+                  >
                     {s.label}
                   </DropdownMenuItem>
                 ))}
@@ -125,7 +164,12 @@ export function SurveyHeader({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link to="/submissions">
-                  <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-full" aria-label="Submissions">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 w-9 p-0 rounded-full"
+                    aria-label="Submissions"
+                  >
                     <BarChart3 className="h-4 w-4" />
                   </Button>
                 </Link>
@@ -161,7 +205,7 @@ export function SurveyHeader({
             {offlineIndicator}
 
             {/* Refresh */}
-            <Tooltip>
+            {/* <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
@@ -181,7 +225,7 @@ export function SurveyHeader({
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Refresh</TooltipContent>
-            </Tooltip>
+            </Tooltip> */}
 
             {/* Theme toggle */}
             <Tooltip>
@@ -206,14 +250,21 @@ export function SurveyHeader({
             {/* Profile/settings placeholder */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-full" aria-label="Account">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 w-9 p-0 rounded-full"
+                  aria-label="Account"
+                >
                   <User className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem disabled>Settings (coming soon)</DropdownMenuItem>
+                <DropdownMenuItem disabled>
+                  Settings (coming soon)
+                </DropdownMenuItem>
                 <DropdownMenuItem disabled>Logout</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -225,7 +276,9 @@ export function SurveyHeader({
           <div className="h-1 rounded-full bg-muted/60 overflow-hidden">
             <div
               className="h-full bg-primary transition-[width] duration-500"
-              style={{ width: `${Math.min(100, Math.max(0, overallProgressPercent))}%` }}
+              style={{
+                width: `${Math.min(100, Math.max(0, overallProgressPercent))}%`,
+              }}
             />
           </div>
         </div>

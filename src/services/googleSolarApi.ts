@@ -92,57 +92,72 @@ interface DataLayersResponse {
 }
 
 export class GoogleSolarApiService {
-  private static readonly BASE_URL = 'https://solar.googleapis.com/v1';
-  
+  private static readonly BASE_URL = "https://solar.googleapis.com/v1";
+
   static async getBuildingInsights(
-    latitude: number, 
+    latitude: number,
     longitude: number,
     apiKey: string
   ): Promise<BuildingInsights> {
-    const url = `${this.BASE_URL}/buildingInsights:findClosest?location.latitude=${latitude}&location.longitude=${longitude}&key=${apiKey}`;
-    
+    const url = `${
+      this.BASE_URL
+    }/buildingInsights:findClosest?location.latitude=${37.7749}&location.longitude=${-122.4194}&key=${apiKey}`;
+
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error(`Building insights request failed: ${response.statusText}`);
+      const errorData = await response.text();
+      throw new Error(
+        `Building insights request failed: ${response.status} ${response.statusText} - ${errorData}`
+      );
     }
-    
+
     return response.json();
   }
 
   static async getDataLayers(
-    latitude: number, 
+    latitude: number,
     longitude: number,
     radiusMeters: number = 50,
-    view: 'FULL_LAYERS' | 'DSM_LAYER' | 'IMAGERY_LAYER' | 'IMAGERY_AND_ANNUAL_FLUX_LAYERS' | 'IMAGERY_AND_ALL_FLUX_LAYERS' = 'IMAGERY_AND_ALL_FLUX_LAYERS',
-    requiredQuality: 'HIGH' | 'MEDIUM' | 'LOW' = 'HIGH',
+    view:
+      | "FULL_LAYERS"
+      | "DSM_LAYER"
+      | "IMAGERY_LAYER"
+      | "IMAGERY_AND_ANNUAL_FLUX_LAYERS"
+      | "IMAGERY_AND_ALL_FLUX_LAYERS" = "IMAGERY_AND_ALL_FLUX_LAYERS",
+    requiredQuality: "HIGH" | "MEDIUM" | "LOW" = "HIGH",
     pixelSizeMeters: number = 0.1,
     apiKey: string
   ): Promise<DataLayersResponse> {
-    const url = `${this.BASE_URL}/dataLayers:get?location.latitude=${latitude}&location.longitude=${longitude}&radiusMeters=${radiusMeters}&view=${view}&requiredQuality=${requiredQuality}&pixelSizeMeters=${pixelSizeMeters}&key=${apiKey}`;
-    
+    const url = `${
+      this.BASE_URL
+    }/dataLayers:get?location.latitude=${37.7749}&location.longitude=${-122.4194}&radiusMeters=${radiusMeters}&view=${view}&requiredQuality=${requiredQuality}&pixelSizeMeters=${pixelSizeMeters}&key=${apiKey}`;
+
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error(`Data layers request failed: ${response.statusText}`);
+      const errorData = await response.text();
+      throw new Error(
+        `Data layers request failed: ${response.status} ${response.statusText} - ${errorData}`
+      );
     }
-    
+
     return response.json();
   }
 
   static async getGeoTiff(
-    latitude: number, 
+    latitude: number,
     longitude: number,
     radiusMeters: number = 50,
-    requiredQuality: 'HIGH' | 'MEDIUM' | 'LOW' = 'HIGH',
+    requiredQuality: "HIGH" | "MEDIUM" | "LOW" = "HIGH",
     pixelSizeMeters: number = 0.1,
     apiKey: string
   ): Promise<ArrayBuffer> {
     const url = `${this.BASE_URL}/geoTiff:get?location.latitude=${latitude}&location.longitude=${longitude}&radiusMeters=${radiusMeters}&requiredQuality=${requiredQuality}&pixelSizeMeters=${pixelSizeMeters}&key=${apiKey}`;
-    
+
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`GeoTIFF request failed: ${response.statusText}`);
     }
-    
+
     return response.arrayBuffer();
   }
 
@@ -157,7 +172,10 @@ export class GoogleSolarApiService {
       imageryDate: `${insights.imageryDate.day}/${insights.imageryDate.month}/${insights.imageryDate.year}`,
       roofSegments: solarPotential.roofSegmentStats.length,
       totalPanels: solarPotential.solarPanels.length,
-      estimatedYearlyEnergy: solarPotential.solarPanels.reduce((sum, panel) => sum + panel.yearlyEnergyDcKwh, 0)
+      estimatedYearlyEnergy: solarPotential.solarPanels.reduce(
+        (sum, panel) => sum + panel.yearlyEnergyDcKwh,
+        0
+      ),
     };
   }
 }

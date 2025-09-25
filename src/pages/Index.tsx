@@ -30,6 +30,7 @@ import { SupabaseService } from "@/services/supabaseService";
 import { SubmitSurveyButton } from "@/components/SubmitSurveyButton";
 import { syncPhotosForDraft } from "@/services/syncService";
 import { useSearchParams } from "react-router-dom";
+import { SolarImageryViewer } from "@/components/SolarImageryViewer";
 
 interface RoofFace {
   id: string;
@@ -54,6 +55,14 @@ interface RoofFace {
   photos: string[];
 }
 
+interface SolarData {
+  buildingInsights?: any;
+  dataLayers?: any;
+  formattedData?: any;
+  coordinates?: { lat: number; lng: number };
+  lastUpdated?: string;
+}
+
 interface FormData {
   // Section 0 - General & Contact
   surveyDate: string;
@@ -71,6 +80,7 @@ interface FormData {
   email: string;
   secondaryContactName: string;
   secondaryContactPhone: string;
+  solarData?: SolarData;
 
   // Section 1 - Electricity Baseline
   annualConsumption: string;
@@ -337,7 +347,7 @@ const DEFAULT_FORM_DATA: FormData = {
   surveyorInfo: {
     name: "",
     telephone: "",
-    email: ""
+    email: "",
   },
   customerName: "",
   siteAddress: "",
@@ -348,6 +358,7 @@ const DEFAULT_FORM_DATA: FormData = {
   email: "",
   secondaryContactName: "",
   secondaryContactPhone: "",
+  solarData: undefined,
 
   // Section 1 - Electricity Baseline
   annualConsumption: "",
@@ -482,7 +493,7 @@ const TEST_FORM_DATA: FormData = {
   surveyorInfo: {
     name: "John Smith",
     telephone: "07123 456789",
-    email: "john.smith@surveyor.com"
+    email: "john.smith@surveyor.com",
   },
   customerName: "Sarah Johnson",
   siteAddress: "123 Solar Street, Green City, GC1 2AB",
@@ -666,6 +677,11 @@ const Index = () => {
   const [currentSection, setCurrentSection] = useState<string | null>(
     "general"
   );
+  const [showSolarAnalysis, setShowSolarAnalysis] = useState(false);
+  const [solarCoordinates, setSolarCoordinates] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const { toast } = useToast();
 
   // Offline functionality
@@ -1086,7 +1102,7 @@ const Index = () => {
               surveyorInfo: {
                 name: survey.surveyor_name || "",
                 telephone: "", // Will be added to database schema later
-                email: "" // Will be added to database schema later
+                email: "", // Will be added to database schema later
               },
               customerName: survey.customer_name || "",
               siteAddress: survey.site_address || "",
@@ -1207,6 +1223,13 @@ const Index = () => {
           const stored = await offlineStorage.getStoredFormData();
           if (stored?.isDraft) {
             setFormData(savedData);
+
+            // Restore solar analysis state if available
+            if (savedData.solarData?.coordinates) {
+              setSolarCoordinates(savedData.solarData.coordinates);
+              setShowSolarAnalysis(true);
+            }
+
             toast({
               title: "Draft Loaded",
               description: "Your previous survey data has been restored",
@@ -1693,7 +1716,9 @@ const Index = () => {
           autoSaveStatus={saveStatus}
           isSaving={isSaving}
           onJumpToSection={(key) => setCurrentSection(key)}
-          overallProgressPercent={Math.round((progress.completed / progress.total) * 100)}
+          overallProgressPercent={Math.round(
+            (progress.completed / progress.total) * 100
+          )}
         />
       </div>
 
@@ -1730,7 +1755,7 @@ const Index = () => {
                 required
               />
 
-              <TextInput
+              {/* <TextInput
                 id="customer-name"
                 label="👤 Customer Full Name"
                 value={formData.customerName}
@@ -1738,6 +1763,15 @@ const Index = () => {
                 placeholder="Enter customer's full name..."
                 required
                 includeLocation
+              /> */}
+              <LocationInput
+                id="customer-location"
+                label="🌍 Customer Location"
+                value={formData.customerName}
+                onChange={(value) => updateFormData("customerName", value)}
+                onCoordinatesChange={(coords) => setSolarCoordinates(coords)}
+                onSolarDataToggle={(show) => setShowSolarAnalysis(show)}
+                required
               />
 
               <TextInput
@@ -1808,6 +1842,29 @@ const Index = () => {
               />
             </div>
           </SurveySection>
+
+          {/* Solar Analysis Section - Full Width */}
+          {showSolarAnalysis && solarCoordinates && (
+            <div className="w-full">
+              <SolarImageryViewer
+                latitude={solarCoordinates.lat}
+                longitude={solarCoordinates.lng}
+                address={formData.siteAddress || formData.customerName}
+                onSolarDataChange={(data) => {
+                  updateFormData(
+                    "solarData",
+                    data
+                      ? {
+                          ...data,
+                          coordinates: solarCoordinates,
+                          lastUpdated: new Date().toISOString(),
+                        }
+                      : undefined
+                  );
+                }}
+              />
+            </div>
+          )}
 
           {/* Section 1 - Electricity Baseline */}
           <SurveySection

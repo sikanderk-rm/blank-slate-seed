@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { SolarImageryViewer } from "@/components/SolarImageryViewer";
 
 interface LocationInputProps {
   id: string;
@@ -18,6 +17,10 @@ interface LocationInputProps {
   showGridRef?: boolean;
   showWhat3Words?: boolean;
   showSolarAnalysis?: boolean;
+  onCoordinatesChange?: (
+    coordinates: { lat: number; lng: number } | null
+  ) => void;
+  onSolarDataToggle?: (show: boolean) => void;
 }
 
 export function LocationInput({
@@ -32,11 +35,17 @@ export function LocationInput({
   showGridRef = true,
   showWhat3Words = true,
   showSolarAnalysis = true,
+  onCoordinatesChange,
+  onSolarDataToggle,
 }: LocationInputProps) {
   const [gridRef, setGridRef] = useState("");
   const [what3Words, setWhat3Words] = useState("");
   const [isGettingLocation, setIsGettingLocation] = useState(false);
-  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
+  const [coordinates, setCoordinates] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
+
   const [showSolarData, setShowSolarData] = useState(false);
 
   const getCurrentLocation = async () => {
@@ -46,27 +55,46 @@ export function LocationInput({
     }
 
     setIsGettingLocation(true);
-    
+
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
-        
+
         // Store coordinates for solar analysis
-        setCoordinates({ lat: latitude, lng: longitude });
-        
+        const coords = { lat: latitude, lng: longitude };
+        setCoordinates(coords);
+        onCoordinatesChange?.(coords);
+
         // Generate grid reference (simplified UK grid reference format)
-        const gridReference = `TQ${Math.floor(latitude * 1000).toString().padStart(3, '0')}${Math.floor(longitude * 1000).toString().padStart(3, '0')}`;
+        const gridReference = `TQ${Math.floor(latitude * 1000)
+          .toString()
+          .padStart(3, "0")}${Math.floor(longitude * 1000)
+          .toString()
+          .padStart(3, "0")}`;
         setGridRef(gridReference);
-        
+
         // For what3words, in a real implementation you'd call their API
         // For now, we'll generate a mock what3words address
-        const words = ['solar', 'panel', 'survey', 'green', 'energy', 'roof', 'home', 'power'];
-        const mockWhat3Words = `///${words[Math.floor(Math.random() * words.length)]}.${words[Math.floor(Math.random() * words.length)]}.${words[Math.floor(Math.random() * words.length)]}`;
+        const words = [
+          "solar",
+          "panel",
+          "survey",
+          "green",
+          "energy",
+          "roof",
+          "home",
+          "power",
+        ];
+        const mockWhat3Words = `///${
+          words[Math.floor(Math.random() * words.length)]
+        }.${words[Math.floor(Math.random() * words.length)]}.${
+          words[Math.floor(Math.random() * words.length)]
+        }`;
         setWhat3Words(mockWhat3Words);
-        
+
         // Update the main address field with coordinates for reference
         onChange(`${value} (${latitude.toFixed(6)}, ${longitude.toFixed(6)})`);
-        
+
         console.log(`Location captured: ${latitude}, ${longitude}`);
         setIsGettingLocation(false);
       },
@@ -116,7 +144,11 @@ export function LocationInput({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setShowSolarData(!showSolarData)}
+              onClick={() => {
+                const newShowState = !showSolarData;
+                setShowSolarData(newShowState);
+                onSolarDataToggle?.(newShowState);
+              }}
               className="text-sm h-9 px-3"
             >
               <Satellite className="h-4 w-4 mr-2" />
@@ -127,7 +159,9 @@ export function LocationInput({
 
         {showGridRef && gridRef && (
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-muted-foreground">Grid Reference</Label>
+            <Label className="text-sm font-medium text-muted-foreground">
+              Grid Reference
+            </Label>
             <Input
               value={gridRef}
               onChange={(e) => setGridRef(e.target.value)}
@@ -147,16 +181,6 @@ export function LocationInput({
               onChange={(e) => setWhat3Words(e.target.value)}
               placeholder="///e.g.solar.panel.location"
               className="h-9 text-sm"
-            />
-          </div>
-        )}
-
-        {coordinates && showSolarData && showSolarAnalysis && (
-          <div className="mt-6">
-            <SolarImageryViewer 
-              latitude={coordinates.lat} 
-              longitude={coordinates.lng}
-              address={value}
             />
           </div>
         )}
